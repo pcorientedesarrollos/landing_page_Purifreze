@@ -46,6 +46,21 @@ const schemaJSON = getSchemaJSON();
 <!doctype html>
 <html lang="es-MX">
   <head>
+    <!-- Google Tag Manager: lo antes posible en el <head> para que el contenedor
+         capture la carga inicial y los eventos de abajo. -->
+    <script is:inline>
+      (function (w, d, s, l, i) {
+        w[l] = w[l] || [];
+        w[l].push({ "gtm.start": new Date().getTime(), event: "gtm.js" });
+        var f = d.getElementsByTagName(s)[0],
+          j = d.createElement(s),
+          dl = l != "dataLayer" ? "&l=" + l : "";
+        j.async = true;
+        j.src = "https://www.googletagmanager.com/gtm.js?id=" + i + dl;
+        f.parentNode.insertBefore(j, f);
+      })(window, document, "script", "dataLayer", "GTM-WFCMLBJN");
+    </script>
+    <!-- End Google Tag Manager -->
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <ClientRouter />
@@ -141,6 +156,16 @@ const schemaJSON = getSchemaJSON();
     <slot name="head" />
   </head>
   <body>
+    <!-- Google Tag Manager (noscript): el tráfico sin JS no dispara el contenedor. -->
+    <noscript>
+      <iframe
+        src="https://www.googletagmanager.com/ns.html?id=GTM-WFCMLBJN"
+        height="0"
+        width="0"
+        style="display: none; visibility: hidden"
+        title="Google Tag Manager"></iframe>
+    </noscript>
+    <!-- End Google Tag Manager (noscript) -->
     <slot />
     <FloatingWhatsApp />
     <StickyCTA />
@@ -174,6 +199,39 @@ const schemaJSON = getSchemaJSON();
 
       // Re-initialize after Astro page transitions
       document.addEventListener("astro:page-load", initScrollAnimations);
+    </script>
+
+    <script>
+      // Eventos de negocio para GTM. El contenedor los mapea a conversiones de
+      // Google Ads; sin esto solo se mide el clic en el anuncio, no el contacto.
+      // Delegación sobre document para que sobreviva al ClientRouter.
+      type DataLayerEvent = Record<string, unknown>;
+      const dataLayer = ((window as any).dataLayer =
+        (window as any).dataLayer || []);
+      const pushEvent = (payload: DataLayerEvent) => dataLayer.push(payload);
+
+      document.addEventListener("click", (event) => {
+        const target = event.target as HTMLElement | null;
+        const link = target?.closest?.(
+          'a[href*="wa.me"], a[href*="whatsapp.com"]',
+        ) as HTMLAnchorElement | null;
+        if (!link) return;
+        pushEvent({
+          event: "whatsapp_click",
+          link_url: link.href,
+          page_path: window.location.pathname,
+        });
+      });
+
+      document.addEventListener("submit", (event) => {
+        const form = event.target as HTMLFormElement | null;
+        if (!form) return;
+        pushEvent({
+          event: "form_submit",
+          form_id: form.id || "sin_id",
+          page_path: window.location.pathname,
+        });
+      });
     </script>
   </body>
 </html>
