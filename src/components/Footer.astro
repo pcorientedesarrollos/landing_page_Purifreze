@@ -18,13 +18,31 @@ import { SEO_CONFIG } from "../config/seo.config";
       <!-- Social Media Icons -->
       <div class="flex gap-4 mb-6 md:mb-0">
         <a
-          href="https://www.facebook.com/purifreze"
+          href={SEO_CONFIG.business.social.facebook}
           target="_blank"
           rel="noopener noreferrer"
           class="social-link facebook"
           aria-label="Síguenos en Facebook"
         >
           <i class="fa-brands fa-facebook-f"></i>
+        </a>
+        <a
+          href={SEO_CONFIG.business.social.instagram}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="social-link instagram"
+          aria-label="Síguenos en Instagram"
+        >
+          <i class="fa-brands fa-instagram"></i>
+        </a>
+        <a
+          href={SEO_CONFIG.business.social.tiktok}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="social-link tiktok"
+          aria-label="Síguenos en TikTok"
+        >
+          <i class="fa-brands fa-tiktok"></i>
         </a>
         <a
           href={SEO_CONFIG.business.contact.whatsapp}
@@ -86,6 +104,30 @@ import { SEO_CONFIG } from "../config/seo.config";
   .social-link.facebook:hover {
     transform: translateY(-4px) scale(1.1);
     box-shadow: 0 12px 24px rgba(24, 119, 242, 0.4);
+  }
+
+  .social-link.instagram {
+    background: radial-gradient(circle at 30% 107%, #fdf497 0%, #fdf497 5%, #fd5949 45%, #d6249f 60%, #285aeb 90%);
+    color: white;
+  }
+
+  .social-link.instagram:hover {
+    transform: translateY(-4px) scale(1.1);
+    box-shadow: 0 12px 24px rgba(214, 36, 159, 0.4);
+  }
+
+  .social-link.tiktok {
+    background: #000000;
+    color: white;
+  }
+
+  .social-link.tiktok i {
+    text-shadow: -2px -2px 0 #25f4ee, 2px 2px 0 #fe2c55;
+  }
+
+  .social-link.tiktok:hover {
+    transform: translateY(-4px) scale(1.1);
+    box-shadow: 0 12px 24px rgba(0, 0, 0, 0.35);
   }
 
   .social-link.whatsapp {

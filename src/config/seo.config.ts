@@ -27,7 +27,8 @@ export const SEO_CONFIG = {
     },
     social: {
       facebook: "https://www.facebook.com/purifreze",
-      instagram: "https://www.instagram.com/purifreze" // Asumido
+      instagram: "https://www.instagram.com/purifreze",
+      tiktok: "https://www.tiktok.com/@purifreze.merida"
     },
     openingHours: [
       "Mo-Fr 08:00-18:00",
@@ -130,7 +131,8 @@ export const getSchemaJSON = () => {
     },
     "sameAs": [
       business.social.facebook,
-      business.social.instagram
+      business.social.instagram,
+      business.social.tiktok
     ],
     "priceRange": "$$",
     "areaServed": {
