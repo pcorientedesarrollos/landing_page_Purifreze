@@ -224,6 +224,44 @@
   top: 1.5rem;
 }
 
+/* Cambio de tarjeta: sin resumen que acompañar, una sola columna centrada y
+   sin cajas —título, tarjeta, campos, casilla y botón, uno debajo del otro—. */
+.pf-pago-sola {
+  .pf-pago-titulo,
+  .pf-columnas {
+    max-width: 420px;
+    margin-left: auto;
+    margin-right: auto;
+  }
+
+  .pf-columnas {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+
+  .pf-resumen-col {
+    position: static;
+  }
+
+  .pf-tarjeta {
+    background: none;
+    border: 0;
+    box-shadow: none;
+    padding: 0;
+  }
+
+  .pf-acepto {
+    margin-top: 1.4rem;
+    padding: 0;
+    border: 0;
+    background: none;
+  }
+
+  .pf-privacidad {
+    margin-top: 1.6rem;
+  }
+}
+
 .pf-col-pago h2,
 .pf-col-resumen h2 {
   font-family: var(--pf-titulo);
@@ -423,6 +461,28 @@
 
 
 /* ─── Formularios ────────────────────────────────────────────────────── */
+
+/* Validación en vivo: verde cuando el dato ya está completo, rojo con su motivo
+   cuando no puede servir. */
+/* Con .pf-campo delante: tienen que ganarle a los bordes de .pf-campo input, que van después. */
+.pf-campo.pf-campo-ok input,
+.pf-campo.pf-campo-ok input:hover:not(:focus) {
+  border-color: var(--pf-exito);
+}
+
+.pf-campo.pf-campo-mal input,
+.pf-campo.pf-campo-mal input:hover:not(:focus),
+.pf-campo.pf-campo-mal input:focus {
+  border-color: var(--pf-error);
+}
+
+.pf-campo-error {
+  display: block;
+  margin-top: 0.35rem;
+  font-size: 0.78rem;
+  line-height: 1.4;
+  color: var(--pf-error);
+}
 
 .pf-campo {
   display: block;

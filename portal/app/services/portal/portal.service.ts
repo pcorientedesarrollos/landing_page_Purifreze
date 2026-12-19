@@ -72,6 +72,12 @@ export interface ResumenServicio {
    * `cobroVencido` es false y `fechaMensualidad` es la del primer ciclo.
    */
   cobroProgramado: CobroProgramado | null;
+  /**
+   * La tarjeta con la que ya se le cobra, cuando viene a reemplazarla. null:
+   * viene a activar. `soloTarjeta`: registrar otra no cobra ni cambia el monto,
+   * así que la pantalla sólo pide la tarjeta.
+   */
+  renovacion?: { marca: string | null; ultimos4: string | null; vence: string | null; soloTarjeta: boolean } | null;
 }
 
 export interface SesionPortal {

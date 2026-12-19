@@ -388,6 +388,7 @@ export class PortalRegistrarTarjetaComponent implements OnInit, AfterViewChecked
     this.error = '';
     try {
       const res: any = await firstValueFrom(this.portal.contratos());
+      console.log(res)
       this.servicio = (res?.data ?? null) as ResumenServicio | null;
     } catch (e: any) {
       if (e?.status === 401) {
@@ -418,6 +419,24 @@ export class PortalRegistrarTarjetaComponent implements OnInit, AfterViewChecked
    */
   get bloqueo(): { code: string; titulo: string; message: string } | null {
     return this.servicio?.bloqueo ?? null;
+  }
+
+  /** Ya se le cobra con una tarjeta y viene a cambiarla: la pantalla no habla de activar. */
+  get renovacion(): boolean {
+    return !!this.servicio?.renovacion;
+  }
+
+  /** Sólo cambia la tarjeta de su suscripción: sin montos, fechas ni confirmación aparte. */
+  get soloTarjeta(): boolean {
+    return !!this.servicio?.renovacion?.soloTarjeta;
+  }
+
+  /** "tu tarjeta VISA •••• 1806 vence en 01/27" o, sin datos, "tu tarjeta está por vencer". */
+  get fraseTarjetaActual(): string {
+    const t = this.servicio?.renovacion;
+    const cual = [t?.marca?.toUpperCase(), t?.ultimos4 ? `•••• ${t.ultimos4}` : null].filter(Boolean).join(' ');
+    const tarjeta = cual ? `tu tarjeta ${cual}` : 'tu tarjeta';
+    return t?.vence ? `${tarjeta} vence en ${t.vence}` : `${tarjeta} está por vencer`;
   }
 
   /** Hay algo que cobrar. Sin esto no tiene sentido pedir una tarjeta. */
@@ -593,6 +612,39 @@ export class PortalRegistrarTarjetaComponent implements OnInit, AfterViewChecked
     return this.cvv ? '•'.repeat(this.cvv.length) : '•••';
   }
 
+  /** American Express imprime 4 dígitos; las demás, 3. */
+  get cvvLargo(): number {
+    return this.marcaDetectada === 'amex' ? 4 : 3;
+  }
+
+  /** Salió del campo: desde ahí un CVV incompleto ya es un error, no algo a medio escribir. */
+  cvvTocado = false;
+
+  /** Sólo dígitos, hasta 4: el sobrante para su marca lo avisa errorCvv en vez de tragárselo. */
+  formatearCvv(): void {
+    this.cvv = this.cvv.replace(/\D/g, '').slice(0, 4);
+  }
+
+  get cvvValido(): boolean {
+    return this.cvv.length === this.cvvLargo && /^\d+$/.test(this.cvv);
+  }
+
+  /**
+   * Qué le falta al CVV, mientras se escribe.
+   *
+   * Uno de más se avisa en el acto —pasa cuando el número se cambia después a
+   * otra marca—; uno de menos, sólo al salir del campo: a medio escribir todo
+   * CVV está incompleto y avisarlo sería regañar a quien va bien.
+   */
+  get errorCvv(): string | null {
+    const n = this.cvv.length;
+    if (n > this.cvvLargo) return `El CVV de esta tarjeta es de ${this.cvvLargo} dígitos.`;
+    if (!this.cvvTocado || n === this.cvvLargo) return null;
+    if (!n) return `Escribe los ${this.cvvLargo} dígitos de tu CVV.`;
+    const faltan = this.cvvLargo - n;
+    return `Falta${faltan === 1 ? '' : 'n'} ${faltan} dígito${faltan === 1 ? '' : 's'}.`;
+  }
+
   /**
    * Logotipo que va sobre la tarjeta, del kit oficial de Openpay.
    *
@@ -670,7 +722,7 @@ export class PortalRegistrarTarjetaComponent implements OnInit, AfterViewChecked
       this.numeroLimpio.length >= 15 &&
       this.titular.trim().length > 2 &&
       this.vigenciaValida &&
-      /^\d{3,4}$/.test(this.cvv)
+      this.cvvValido
     );
   }
 
@@ -692,6 +744,12 @@ export class PortalRegistrarTarjetaComponent implements OnInit, AfterViewChecked
   abrirConfirmacion(): void {
     if (!this.puedeActivar || this.enviando) return;
     this.error = '';
+    // El modal repite monto y primer cargo; en un cambio de tarjeta no hay ni uno
+    // ni otro, y la casilla de términos ya es el consentimiento.
+    if (this.soloTarjeta) {
+      void this.registrarTarjeta();
+      return;
+    }
     this.confirmacionAbierta = true;
   }
 
@@ -779,6 +837,7 @@ export class PortalRegistrarTarjetaComponent implements OnInit, AfterViewChecked
   private limpiarDatosSensibles(): void {
     this.numero = '';
     this.cvv = '';
+    this.cvvTocado = false;
   }
 
   // ─── Guía "¿Cómo funciona?" ──────────────────────────────────────────────
