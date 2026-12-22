@@ -12,6 +12,7 @@ import { FormsModule } from '@angular/forms';
 import { firstValueFrom } from 'rxjs';
 import {
   CobroProgramado,
+  LinkTrasRechazo,
   PortalService,
   ResumenServicio,
   SesionPortal,
@@ -129,6 +130,11 @@ export class PortalRegistrarTarjetaComponent implements OnInit, AfterViewChecked
   public paso: Paso = 'pago';
   public cargando = false;
   public error = '';
+  /** Para pagar el mes que no se pudo cobrar a la tarjeta. */
+  public linkPago: LinkTrasRechazo | null = null;
+  public telefono = '';
+  public errorTelefono = '';
+  public enviandoTelefono = false;
   public sandbox = false;
 
   // Servicio contratado
@@ -193,6 +199,8 @@ export class PortalRegistrarTarjetaComponent implements OnInit, AfterViewChecked
     ultimos4: string | null;
     /** false: la tarjeta quedó guardada pero el cobro automático no se activó. */
     cobroActivado?: boolean;
+    /** Quedó suscrito, pero no se le cobró la mensualidad de este mes. */
+    mesSinCobrar?: string | null;
     /** Qué hacer en ese caso. Lo redacta el servidor. */
     aviso?: string | null;
     /** YYYY-MM-DD del primer cargo, para confirmarle cuándo se le cobra. */
@@ -784,8 +792,10 @@ export class PortalRegistrarTarjetaComponent implements OnInit, AfterViewChecked
 
       this.limpiarDatosSensibles();
       this.tarjetaRegistrada = res?.data ?? null;
+      this.linkPago = res?.data?.linkPago ?? null;
       this.paso = 'listo';
-      this.portal.limpiarSesion();
+      // Todavía la necesita para mandar su celular.
+      if (!this.linkPago?.whatsapp.pedirTelefono) this.portal.limpiarSesion();
     } catch (e: any) {
       console.error('[portal] alta de tarjeta:', e);
       // soloRespaldo=false: el cliente necesita el motivo real del rechazo
@@ -796,12 +806,38 @@ export class PortalRegistrarTarjetaComponent implements OnInit, AfterViewChecked
         e,
         'No pudimos registrar la tarjeta. Revisa los datos e intenta de nuevo.'
       );
+      // Si este intento no lo trae (se cayó la red), el anterior sigue sirviendo.
+      this.linkPago = e?.error?.linkPago ?? this.linkPago;
     } finally {
       this.enviando = false;
       this.cargando = false;
       // Con error también se cierra: el mensaje vive junto al botón y al
       // formulario, que es donde se corrige.
       this.confirmacionAbierta = false;
+    }
+  }
+
+  get telefonoValido(): boolean {
+    return /^[1-9]\d{9}$/.test(this.telefono.replace(/\D/g, ''));
+  }
+
+  async enviarLinkATelefono(): Promise<void> {
+    if (!this.linkPago || !this.telefonoValido || this.enviandoTelefono) return;
+    this.enviandoTelefono = true;
+    this.errorTelefono = '';
+    try {
+      const { data } = await firstValueFrom(
+        this.portal.enviarLinkATelefono(this.linkPago.openpayChargeId, this.telefono)
+      );
+      this.linkPago = { ...this.linkPago, whatsapp: data };
+      if (this.paso === 'listo' && data.enviado) this.portal.limpiarSesion();
+      if (!data.enviado) {
+        this.errorTelefono = 'No pudimos enviarte el WhatsApp. Paga con el botón de abajo.';
+      }
+    } catch (e: any) {
+      this.errorTelefono = mensajeParaCliente(e, 'No pudimos enviarte el WhatsApp. Paga con el botón de abajo.');
+    } finally {
+      this.enviandoTelefono = false;
     }
   }
 

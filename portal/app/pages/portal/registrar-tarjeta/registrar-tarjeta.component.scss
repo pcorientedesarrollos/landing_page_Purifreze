@@ -632,6 +632,74 @@
   }
 }
 
+.pf-link-pago {
+  border: 1px solid var(--pf-borde);
+  border-radius: 10px;
+  padding: 1rem;
+  margin-bottom: 1rem;
+  color: var(--pf-tinta-media);
+  font-size: 0.88rem;
+  line-height: 1.55;
+
+  h3 {
+    margin: 0 0 0.5rem;
+    color: var(--pf-marino);
+    font-size: 0.98rem;
+    font-weight: 600;
+  }
+
+  p {
+    margin: 0 0 0.6rem;
+  }
+
+  label {
+    display: block;
+    margin-bottom: 0.4rem;
+  }
+
+  a.pf-boton {
+    display: block;
+    box-sizing: border-box;
+    text-align: center;
+    text-decoration: none;
+  }
+}
+
+.pf-link-pago-telefono {
+  display: flex;
+  gap: 0.5rem;
+  margin-bottom: 0.7rem;
+
+  input {
+    flex: 1;
+    min-width: 0;
+    border: 1px solid var(--pf-borde);
+    border-radius: 8px;
+    padding: 0.6rem 0.75rem;
+    font: inherit;
+  }
+
+  button {
+    border: 1px solid var(--pf-marino);
+    border-radius: 8px;
+    background: #fff;
+    color: var(--pf-marino);
+    padding: 0.6rem 0.95rem;
+    font: inherit;
+    font-weight: 500;
+    cursor: pointer;
+
+    &:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+  }
+}
+
+.pf-link-pago-error {
+  color: var(--pf-error);
+}
+
 .pf-pie {
   margin: 1.6rem 0 0;
   padding-top: 1.3rem;

@@ -80,6 +80,23 @@ export interface ResumenServicio {
   renovacion?: { marca: string | null; ultimos4: string | null; vence: string | null; soloTarjeta: boolean } | null;
 }
 
+/** A dónde se mandó el link de pago por WhatsApp. */
+export interface WhatsappDelLink {
+  enviado: boolean;
+  /** Últimos 4 dígitos del celular. */
+  terminacion: string | null;
+  /** El cliente no tiene un celular registrado: hay que pedírselo. */
+  pedirTelefono: boolean;
+}
+
+/** El link de la mensualidad que no se pudo cobrar a la tarjeta. */
+export interface LinkTrasRechazo {
+  url: string;
+  openpayChargeId: string;
+  monto: number;
+  whatsapp: WhatsappDelLink;
+}
+
 export interface SesionPortal {
   token: string;
   expiraEnMinutos: number;
@@ -250,6 +267,15 @@ export class PortalService {
     return this.http.post(
       `${this.API_URI}/portal/tarjeta`,
       { tokenId, deviceSessionId, terminosVersion },
+      { headers: this.headers }
+    );
+  }
+
+  /** Guarda el celular del cliente que no tenía y le manda ahí el link de pago. */
+  enviarLinkATelefono(openpayChargeId: string, telefono: string): Observable<{ data: WhatsappDelLink }> {
+    return this.http.post<{ data: WhatsappDelLink }>(
+      `${this.API_URI}/portal/link-pago/telefono`,
+      { openpayChargeId, telefono },
       { headers: this.headers }
     );
   }
